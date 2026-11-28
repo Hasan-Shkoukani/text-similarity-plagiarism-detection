@@ -36,6 +36,11 @@ python ../paper_scripts/figs.py             # Figures 1 and 2
 ```
 Embedding methods use 5-fold CV thresholds; an LLM label is the majority of 3 runs and failed or tied outputs count as wrong.
 
+## Test area (web page)
+`docs/index.html` is a static page: paste up to 20 pairs (500 characters per text), run them through your own LLMs (any OpenAI-compatible endpoint, including local Ollama, or Anthropic), or answer them yourself, then download a CSV. It uses the same judge prompt as the study. API keys stay in the browser tab and go only to the endpoint you enter. Open `docs/index.html` locally, or use the GitHub Pages site if enabled. Logic tests: `node docs/judge.test.js`.
+
+Not included: connecting to MCP servers. MCP servers expose tools rather than a text-classification call, and a static page cannot launch local (stdio) servers, so the page talks to model APIs directly instead.
+
 ## Which file produces what in the paper
 | Paper item | Source |
 |---|---|

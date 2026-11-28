@@ -1,0 +1,20 @@
+const assert = require("assert"), j = require("./judge.js");
+assert.deepStrictEqual(j.parsePairs('text_a,text_b,label\n"Hi, there",Hello there,paraphrased\nA,A,plagiarized').map(p => [p.a, p.b, p.gold]), [["Hi, there", "Hello there", "paraphrased"], ["A", "A", "plagiarized"]]);
+assert.deepStrictEqual(j.parsePairs("one ||| two\nthree ||| four").length, 2);
+assert.throws(() => j.parsePairs(Array(21).fill("a ||| b").join("\n")), /Limit is 20/);
+assert.throws(() => j.parsePairs("a".repeat(501) + " ||| b"), /500/);
+assert.throws(() => j.parsePairs("x,y\n1,2"), /header/);
+assert.strictEqual(j.parseLabel('ok {"reasoning":"x","label":"Paraphrased"} done'), "paraphrased");
+assert.strictEqual(j.parseLabel('{"label":"maybe"}'), null);
+assert.strictEqual(j.parseLabel("no json"), null);
+assert.strictEqual(j.majority(["a", "a", null].map(x => x && "paraphrased")), "paraphrased");
+assert.strictEqual(j.majority(["plagiarized", "paraphrased", "unrelated"]), null);
+console.log("judge.js tests passed");
+(async () => { // askLLM request shapes with a mocked fetch
+  const calls = []; global.fetch = async (u, o) => { calls.push([u, o]); return { ok: true, json: async () => u.includes("anthropic") ? { content: [{ text: '{"label":"unrelated"}' }] } : { choices: [{ message: { content: '{"label":"paraphrased"}' } }] } }; };
+  assert.strictEqual(j.parseLabel(await j.askLLM({ type: "openai", base: "http://localhost:11434/v1/", key: "", model: "m" }, "a", "b")), "paraphrased");
+  assert.strictEqual(calls[0][0], "http://localhost:11434/v1/chat/completions"); assert.ok(!calls[0][1].headers.authorization);
+  assert.strictEqual(j.parseLabel(await j.askLLM({ type: "anthropic", key: "k", model: "claude-x" }, "a", "b")), "unrelated");
+  assert.strictEqual(calls[1][0], "https://api.anthropic.com/v1/messages"); assert.strictEqual(calls[1][1].headers["x-api-key"], "k");
+  console.log("askLLM tests passed");
+})();

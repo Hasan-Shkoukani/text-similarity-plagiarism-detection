@@ -1,0 +1,10 @@
+numpy
+pandas
+scikit-learn
+scipy
+requests
+# only needed for score_embeddings.py methods word2vec / bert / sbert
+gensim
+transformers
+torch
+sentence-transformers

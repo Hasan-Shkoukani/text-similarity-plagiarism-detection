@@ -1,0 +1,46 @@
+method_a,method_b,a_only_correct,b_only_correct,p_raw,p_holm
+tfidf,word2vec,2,0,0.5,1.0
+tfidf,bert,5,1,0.21875,1.0
+tfidf,sbert,0,0,1.0,1.0
+tfidf,LLM gpt,5,0,0.0625,1.0
+tfidf,LLM claude-haiku,0,2,0.5,1.0
+tfidf,LLM claude-sonnet,0,2,0.5,1.0
+tfidf,LLM claude-opus,0,2,0.5,1.0
+tfidf,LLM claude-fable,0,2,0.5,1.0
+tfidf,Human (majority),2,2,1.0,1.0
+word2vec,bert,4,2,0.6875,1.0
+word2vec,sbert,0,2,0.5,1.0
+word2vec,LLM gpt,3,0,0.25,1.0
+word2vec,LLM claude-haiku,0,4,0.125,1.0
+word2vec,LLM claude-sonnet,0,4,0.125,1.0
+word2vec,LLM claude-opus,0,4,0.125,1.0
+word2vec,LLM claude-fable,0,4,0.125,1.0
+word2vec,Human (majority),2,4,0.6875,1.0
+bert,sbert,1,5,0.21875,1.0
+bert,LLM gpt,3,2,1.0,1.0
+bert,LLM claude-haiku,0,6,0.03125,1.0
+bert,LLM claude-sonnet,0,6,0.03125,1.0
+bert,LLM claude-opus,0,6,0.03125,1.0
+bert,LLM claude-fable,0,6,0.03125,1.0
+bert,Human (majority),1,5,0.21875,1.0
+sbert,LLM gpt,5,0,0.0625,1.0
+sbert,LLM claude-haiku,0,2,0.5,1.0
+sbert,LLM claude-sonnet,0,2,0.5,1.0
+sbert,LLM claude-opus,0,2,0.5,1.0
+sbert,LLM claude-fable,0,2,0.5,1.0
+sbert,Human (majority),2,2,1.0,1.0
+LLM gpt,LLM claude-haiku,0,7,0.015625,0.703125
+LLM gpt,LLM claude-sonnet,0,7,0.015625,0.703125
+LLM gpt,LLM claude-opus,0,7,0.015625,0.703125
+LLM gpt,LLM claude-fable,0,7,0.015625,0.703125
+LLM gpt,Human (majority),0,5,0.0625,1.0
+LLM claude-haiku,LLM claude-sonnet,0,0,1.0,1.0
+LLM claude-haiku,LLM claude-opus,0,0,1.0,1.0
+LLM claude-haiku,LLM claude-fable,0,0,1.0,1.0
+LLM claude-haiku,Human (majority),2,0,0.5,1.0
+LLM claude-sonnet,LLM claude-opus,0,0,1.0,1.0
+LLM claude-sonnet,LLM claude-fable,0,0,1.0,1.0
+LLM claude-sonnet,Human (majority),2,0,0.5,1.0
+LLM claude-opus,LLM claude-fable,0,0,1.0,1.0
+LLM claude-opus,Human (majority),2,0,0.5,1.0
+LLM claude-fable,Human (majority),2,0,0.5,1.0

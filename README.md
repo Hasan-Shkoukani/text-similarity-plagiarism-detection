@@ -37,6 +37,9 @@ python ../paper_scripts/figs.py             # Figures 1 and 2
 Embedding methods use 5-fold CV thresholds; an LLM label is the majority of 3 runs and failed or tied outputs count as wrong.
 
 ## Test area (web page)
+Two ways to use it. **Locally with a `.env`:** `cp .env.example .env`, fill in the model(s) and key(s) you want, run `python server.py`, open http://127.0.0.1:8000. The server (standard library only, localhost only) makes the LLM calls, so keys and models never reach the browser. **Static (GitHub Pages or `docs/index.html`):** enter the endpoint, model and key in the page.
+
+
 `docs/index.html` is a static page: paste up to 20 pairs (500 characters per text), run them through your own LLMs (any OpenAI-compatible endpoint, including local Ollama, or Anthropic), or answer them yourself, then download a CSV. It uses the same judge prompt as the study. API keys stay in the browser tab and go only to the endpoint you enter. Open `docs/index.html` locally, or use the GitHub Pages site if enabled. Logic tests: `node docs/judge.test.js`.
 
 Not included: connecting to MCP servers. MCP servers expose tools rather than a text-classification call, and a static page cannot launch local (stdio) servers, so the page talks to model APIs directly instead.
@@ -58,3 +61,6 @@ Not included: connecting to MCP servers. MCP servers expose tools rather than a 
 
 ## Known caveat
 A sanity check found that only 58 of the 100 paraphrased pairs have Sentence-BERT cosine similarity ≥ 0.5 after the 1–3 sentence truncation, so the paraphrased class contains pairs that are not recognizable paraphrases.
+
+## License
+Code: MIT (see `LICENSE`). Result files (`results/`, `extra_results/`, `pair_ids.csv`): CC BY 4.0. The PAN-PC-11 corpus is not part of this repo and keeps its own license; check it at https://zenodo.org/records/3250095 before reusing the text pairs.

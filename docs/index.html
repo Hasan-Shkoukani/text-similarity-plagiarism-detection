@@ -5,52 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pair judge test area</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 0 auto; padding: 1rem 16px 4rem; }
-  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 2rem; border-top: 1px solid; padding-top: .8rem; }
-  textarea, input, select { font: inherit; width: 100%; box-sizing: border-box; margin: .15rem 0 .5rem; }
-  textarea { min-height: 9rem; }
-  button { font: inherit; margin: .2rem .3rem .2rem 0; cursor: pointer; }
-  .row { display: grid; grid-template-columns: 8rem 1fr 1fr 1fr 5rem; gap: .4rem; align-items: end; margin-bottom: .6rem; }
-  .row label { font-size: .85rem; }
-  table { border-collapse: collapse; width: 100%; font-size: .9rem; } td, th { border: 1px solid; padding: .25rem .4rem; text-align: left; vertical-align: top; }
-  .muted { opacity: .7; font-size: .9rem; } .err { color: #b00020; }
-  @media (max-width: 40rem) { .row { grid-template-columns: 1fr 1fr; } }
+  :root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 22%, transparent); }
+  body { font: 16px/1.55 system-ui, sans-serif; max-width: 56rem; margin: 0 auto; padding: 1.2rem 16px 4rem; }
+  h1 { font-size: 1.35rem; margin-bottom: .2rem; }
+  section { border: 1px solid var(--line); border-radius: 6px; padding: .2rem 1rem 1rem; margin-top: 1.1rem; }
+  h2 { font-size: 1rem; margin: .8rem 0 .3rem; }
+  textarea, input, select { font: inherit; width: 100%; box-sizing: border-box; margin: .15rem 0 .5rem; padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: inherit; }
+  textarea { min-height: 8rem; font-family: ui-monospace, monospace; font-size: .9rem; }
+  button { font: inherit; padding: .3rem .8rem; margin: .2rem .3rem .2rem 0; cursor: pointer; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: inherit; }
+  button.primary { border-color: currentColor; font-weight: 600; }
+  .judge { border: 1px solid var(--line); border-radius: 4px; padding: .5rem .7rem .2rem; margin-bottom: .6rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0 .6rem; }
+  .judge label { font-size: .85rem; }
+  .overflow { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; } td, th { border: 1px solid var(--line); padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  th { font-weight: 600; } td.plagiarized { background: rgba(214, 69, 65, .18); } td.paraphrased { background: rgba(230, 160, 20, .2); } td.unrelated { background: rgba(60, 140, 200, .18); }
+  td.hit::after { content: " \2713"; } td.miss::after { content: " \2717"; }
+  progress { width: 100%; height: .5rem; } .muted { opacity: .72; font-size: .9rem; } .err { color: #c0392b; } code { font-size: .9em; }
+  blockquote { margin: .4rem 0; padding: .3rem .8rem; border-left: 3px solid var(--line); }
 </style>
 </head>
 <body>
 <h1>Pair judge test area</h1>
-<p class="muted">Paste text pairs, run them through your own LLMs, or answer them yourself. Companion to the study code at the GitHub repository. Limits: 20 pairs, 500 characters per text. Nothing is sent anywhere except to the LLM endpoints you configure, directly from your browser. API keys stay in this page's memory and are not saved.</p>
+<p class="muted">Paste text pairs, run them through your own LLMs, or answer them yourself. Companion to the study code. Limits: 20 pairs, 500 characters per text. Text goes only to the LLMs you configure. Run locally with <code>python server.py</code> to use models from a <code>.env</code> file (keys never reach the browser), or enter a key below (kept in this tab only).</p>
 
-<h2>1. Data</h2>
+<section><h2>1. Data</h2>
 <p class="muted">CSV with header <code>text_a,text_b</code> (optional <code>label</code> = plagiarized, paraphrased or unrelated), or one pair per line as <code>text A ||| text B</code>.</p>
 <textarea id="data" spellcheck="false"></textarea>
 <input type="file" id="file" accept=".csv,.txt">
-<button id="demo">Load demo pairs</button> <button id="load">Use these pairs</button>
+<button id="demo">Load demo pairs</button> <button id="load" class="primary">Use these pairs</button>
 <div id="dataMsg" class="muted"></div>
 
-<h2>2. Your LLMs</h2>
+</section><section><h2>2. LLM judges</h2>
+<div id="serverBox" hidden><p class="muted">Judges configured in your local <code>.env</code> (keys stay on the server):</p><div id="serverJudges"></div></div>
+<details id="manual"><summary>Add a judge by entering a key here</summary>
 <p class="muted">Any OpenAI-compatible endpoint (OpenAI, local Ollama/LM Studio, OpenRouter, ...) or Anthropic. The endpoint must allow requests from a browser (CORS); a local server may need that enabled.</p>
 <div id="judges"></div>
 <button data-add="openai">+ OpenAI</button>
 <button data-add="claude">+ Claude</button>
 <button data-add="local">+ Local (Ollama)</button>
 <button data-add="custom">+ Other</button>
+</details>
 <p>Runs per pair <select id="runs" style="width:auto"><option>1</option><option>2</option><option>3</option></select> <span class="muted">(3 = majority vote, as in the study)</span></p>
-<button id="run">Run LLM judges</button> <button id="stop">Stop</button>
-<div id="runMsg" class="muted"></div>
+<button id="run" class="primary">Run LLM judges</button> <button id="stop">Stop</button>
+<progress id="prog" value="0" max="1" hidden></progress><div id="runMsg" class="muted"></div>
 
-<h2>3. Answer yourself</h2>
+</section><section><h2>3. Answer yourself</h2>
 <div id="human"><button id="startHuman">Start</button></div>
 
-<h2>Results</h2>
-<div id="results" class="muted">Nothing yet.</div>
-<button id="csv">Download CSV</button>
+</section><section><h2>Results</h2>
+<div id="results" class="muted overflow">Nothing yet.</div>
+<button id="csv">Download CSV</button></section>
 
 <script src="judge.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let pairs = [], judges = [], humans = [], results = {}, ctl = null;
+let pairs = [], judges = [], serverJudges = [], humans = [], results = {}, ctl = null;
 const DEMO = "text_a,text_b,label\nThe cat sat on the mat all afternoon.,The cat sat on the mat all afternoon.,plagiarized\nThe committee approved the budget after a long debate.,After lengthy discussion the budget was passed by the committee.,paraphrased\nBridges need steel cables with a high elastic limit.,She walked to the market to buy fresh bread.,unrelated\n";
 $("demo").onclick = () => $("data").value = DEMO;
 $("file").onchange = async e => { if (e.target.files[0]) $("data").value = await e.target.files[0].text(); };
@@ -58,13 +67,17 @@ $("load").onclick = () => {
   try { pairs = parsePairs($("data").value); results = {}; humans = []; $("dataMsg").className = "muted"; $("dataMsg").textContent = pairs.length + " pairs loaded."; render(); }
   catch (e) { $("dataMsg").className = "err"; $("dataMsg").textContent = e.message; }
 };
+async function askServer(j, a, b, signal) {
+  const r = await fetch("api/judge", { method: "POST", signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ judge: j.idx, prompt: PROMPT(a, b) }) });
+  const d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); return d.text;
+}
 const PRESETS = { openai: { type: "openai", name: "OpenAI", base: "https://api.openai.com/v1", model: "" },
   claude: { type: "anthropic", name: "Claude", base: "https://api.anthropic.com", model: "claude-sonnet-5-5" },
   local: { type: "openai", name: "Local", base: "http://localhost:11434/v1", model: "" },
   custom: { type: "openai", name: "Other", base: "", model: "" } };
 function addJudge(p) {
   const j = { ...p, key: "" }; judges.push(j);
-  const d = document.createElement("div"); d.className = "row";
+  const d = document.createElement("div"); d.className = "judge";
   const f = (lab, k, ph, pw) => { const l = document.createElement("label"); l.textContent = lab; const i = document.createElement("input"); i.value = j[k]; i.placeholder = ph || ""; if (pw) i.type = "password"; i.autocomplete = "off"; i.oninput = () => j[k] = i.value; l.append(i); return l; };
   const t = document.createElement("label"); t.textContent = "Type"; const s = document.createElement("select"); s.innerHTML = '<option value="openai">OpenAI-compatible</option><option value="anthropic">Anthropic</option>'; s.value = j.type; s.onchange = () => j.type = s.value; t.append(s);
   const x = document.createElement("button"); x.textContent = "Remove"; x.onclick = () => { judges = judges.filter(q => q !== j); d.remove(); };
@@ -75,14 +88,14 @@ document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => addJudge(
 $("stop").onclick = () => ctl && ctl.abort();
 $("run").onclick = async () => {
   if (!pairs.length) return $("runMsg").textContent = "Load pairs first.";
-  const use = judges.filter(j => j.model.trim()); if (!use.length) return $("runMsg").textContent = "Add a judge and fill its model ID.";
+  const use = [...serverJudges.filter(j => j.on), ...judges.filter(j => j.model.trim())]; if (!use.length) return $("runMsg").textContent = "Add a judge and fill its model ID.";
   ctl = new AbortController(); const runs = +$("runs").value; let done = 0, errs = 0, total = use.length * pairs.length * runs;
   for (const j of use) {
     results[j.name + " / " + j.model] = pairs.map(() => []);
     for (let i = 0; i < pairs.length; i++) for (let r = 0; r < runs; r++) {
-      try { results[j.name + " / " + j.model][i].push(parseLabel(await askLLM(j, pairs[i].a, pairs[i].b, ctl.signal))); }
+      try { results[j.name + " / " + j.model][i].push(parseLabel(await (j.server ? askServer(j, pairs[i].a, pairs[i].b, ctl.signal) : askLLM(j, pairs[i].a, pairs[i].b, ctl.signal)))); }
       catch (e) { if (ctl.signal.aborted) { $("runMsg").textContent = "Stopped."; render(); return; } errs++; results[j.name + " / " + j.model][i].push(null); $("runMsg").className = "err"; $("runMsg").textContent = j.name + ": " + e.message; }
-      $("runMsg").className = "muted"; if (!errs) $("runMsg").textContent = ++done + " / " + total; else done++;
+      $("runMsg").className = "muted"; done++; $("prog").hidden = false; $("prog").max = total; $("prog").value = done; if (!errs) $("runMsg").textContent = done + " / " + total;
       render();
     }
   }
@@ -106,7 +119,7 @@ function render() {
   const c = cols(); if (!pairs.length || !c.length) return;
   const gold = pairs.some(p => p.gold), t = document.createElement("table");
   const head = ["#", "A / B", ...(gold ? ["gold"] : []), ...c]; const tr = t.insertRow(); head.forEach(x => { const th = document.createElement("th"); th.textContent = x; tr.append(th); });
-  pairs.forEach((p, i) => { const r = t.insertRow(); r.insertCell().textContent = i + 1; r.insertCell().textContent = p.a.slice(0, 70) + " / " + p.b.slice(0, 70); if (gold) r.insertCell().textContent = p.gold; c.forEach(k => r.insertCell().textContent = pred(k, i) || "-"); });
+  pairs.forEach((p, i) => { const r = t.insertRow(); r.insertCell().textContent = i + 1; r.insertCell().textContent = p.a.slice(0, 70) + " / " + p.b.slice(0, 70); if (gold) r.insertCell().textContent = p.gold; c.forEach(k => { const v = pred(k, i), td = r.insertCell(); td.textContent = v || "-"; if (v) td.className = v + (p.gold ? (v === p.gold ? " hit" : " miss") : ""); }); });
   if (gold) { const r = t.insertRow(); r.insertCell(); r.insertCell().textContent = "accuracy vs gold"; r.insertCell(); c.forEach(k => { const n = pairs.filter((p, i) => p.gold && pred(k, i) === p.gold).length; r.insertCell().textContent = n + "/" + pairs.filter(p => p.gold).length; }); }
   $("results").className = ""; $("results").replaceChildren(t);
 }
@@ -115,7 +128,11 @@ $("csv").onclick = () => {
   const out = [["text_a", "text_b", "gold", ...c].map(q).join(",")].concat(pairs.map((p, i) => [p.a, p.b, p.gold || "", ...c.map(k => pred(k, i) || "")].map(q).join(",")));
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out.join("\n")], { type: "text/csv" })); a.download = "judgments.csv"; a.click();
 };
-addJudge(PRESETS.openai);
+fetch("api/config").then(r => r.ok ? r.json() : []).then(list => {
+  serverJudges = list.map((j, i) => ({ ...j, server: true, idx: i, on: true })); if (!serverJudges.length) { $("manual").open = true; addJudge(PRESETS.openai); return; }
+  $("serverBox").hidden = false;
+  serverJudges.forEach(j => { const l = document.createElement("label"); const c = document.createElement("input"); c.type = "checkbox"; c.checked = true; c.style.width = "auto"; c.onchange = () => j.on = c.checked; l.append(c, " " + j.name + " / " + j.model); l.style.display = "block"; $("serverJudges").append(l); });
+}).catch(() => { $("manual").open = true; addJudge(PRESETS.openai); });
 </script>
 </body>
 </html>

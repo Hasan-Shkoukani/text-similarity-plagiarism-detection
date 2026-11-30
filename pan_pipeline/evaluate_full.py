@@ -24,8 +24,7 @@ def per_class(y, p):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--embeddings", default="results/embedding_scores.csv")
-    ap.add_argument("--gpt", default="results/llm_labels.csv")
-    ap.add_argument("--claude", nargs="*", default=[f"results/claude_{m}.csv" for m in ("haiku", "sonnet", "opus", "fable")])
+    ap.add_argument("--gpt", default="results/gpt/llm_labels.csv")
     ap.add_argument("--timing", default="results/embedding_timing.csv")
     ap.add_argument("--outdir", default="results")
     ap.add_argument("--folds", type=int, default=5)
@@ -38,7 +37,7 @@ if __name__ == "__main__":
     y = to_idx(emb.label)
     preds = {m: pd.Series(cv_predict(emb[m].values, y, a.folds, a.seed), index=emb.pair_id)
              for m in emb.columns if m not in ("pair_id", "label")}
-    for name, f in [("GPT (majority of 3 runs)", a.gpt)] + [(f"Claude {Path(f).stem[7:]}", f) for f in a.claude]:
+    for name, f in [("GPT (majority of 3 runs)", a.gpt)]:
         l = pd.read_csv(f); cols = [c for c in l.columns if c.startswith("llm_label_")]
         preds[name] = pd.Series(to_idx(l.apply(llm_majority, axis=1, cols=cols)), index=l.pair_id)  # FAILED -> invalid -> wrong
 

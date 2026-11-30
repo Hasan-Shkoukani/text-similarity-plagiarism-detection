@@ -27,7 +27,8 @@ def parse(raw):
     return lab if lab in LABELS else None
 
 
-TOK = {"in": 0, "out": 0}  # running token totals, so you can see real spend
+TOK = {"in": 0, "out": 0}
+MODELS = set()  # model strings actually returned by the API  # running token totals, so you can see real spend
 
 
 def ask(args, key, a, b):
@@ -39,6 +40,7 @@ def ask(args, key, a, b):
                                         messages=[{"role": "user", "content": PROMPT.format(a=a, b=b)}]))
             r.raise_for_status()
             j = r.json()
+            MODELS.add(j.get("model"))
             u = j.get("usage", {})
             TOK["in"] += u.get("prompt_tokens", 0); TOK["out"] += u.get("completion_tokens", 0)
             return j["choices"][0]["message"]["content"] or ""
@@ -78,4 +80,5 @@ if __name__ == "__main__":
                 row[f"llm_label_{k}"] = lab or "FAILED"  # explicit marker, evaluate.py counts it as wrong
             rows.append(row)
     pd.DataFrame(rows).to_csv(out, index=False)
+    print(f"model string(s) returned by API: {sorted(map(str, MODELS))}")
     print(f"tokens used: {TOK['in']} in, {TOK['out']} out\n{len(df)} pairs x {args.runs} runs, {failures} unparseable/failed (see llm_failures.log) -> {out}")

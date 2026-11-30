@@ -1,0 +1,16 @@
+method_a,method_b,a_only_correct,b_only_correct,p_raw,p_holm
+tfidf,word2vec,2,0,0.5,1.0
+tfidf,bert,5,1,0.21875,1.0
+tfidf,sbert,0,0,1.0,1.0
+tfidf,LLM gpt,4,0,0.125,1.0
+tfidf,Human (majority),2,2,1.0,1.0
+word2vec,bert,4,2,0.6875,1.0
+word2vec,sbert,0,2,0.5,1.0
+word2vec,LLM gpt,2,0,0.5,1.0
+word2vec,Human (majority),2,4,0.6875,1.0
+bert,sbert,1,5,0.21875,1.0
+bert,LLM gpt,2,2,1.0,1.0
+bert,Human (majority),1,5,0.21875,1.0
+sbert,LLM gpt,4,0,0.125,1.0
+sbert,Human (majority),2,2,1.0,1.0
+LLM gpt,Human (majority),1,5,0.21875,1.0

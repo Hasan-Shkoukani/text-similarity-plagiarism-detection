@@ -1,0 +1,2 @@
+Word2Vec (Google News 300-dim), measured 2026-12-01, CPU only (11th Gen Intel i5-1135G7, 8 threads), gensim 4.4.0
+load_s=31.07  infer_ms_per_pair runs=[2.149, 0.154, 0.138, 0.131, 0.136] median=0.138

@@ -58,7 +58,7 @@ def holm(p):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--embeddings", default="results/embedding_scores.csv")
-    ap.add_argument("--llm", nargs="*", default=["results/llm_labels.csv"], help="one or more LLM label files; each becomes a method named after its file")
+    ap.add_argument("--llm", nargs="*", default=["results/gpt/llm_labels.csv"], help="one or more LLM label files; each becomes a method named after its file")
     ap.add_argument("--human", default="results/human_labels.csv")
     ap.add_argument("--outdir", default="results")
     ap.add_argument("--folds", type=int, default=5)
@@ -75,7 +75,7 @@ if __name__ == "__main__":
     for f in a.llm:
         if Path(f).exists():
             l = pd.read_csv(f); cols = [c for c in l.columns if c.startswith("llm_label_")]
-            preds[f"LLM {Path(f).stem.replace('llm_labels', 'gpt').replace('claude_', 'claude-')}"] = pd.Series(
+            preds[f"LLM {Path(f).stem.replace('llm_labels', 'gpt')}"] = pd.Series(
                 to_idx(l.apply(llm_majority, axis=1, cols=cols)), index=l.pair_id)
     if Path(a.human).exists():
         h = pd.read_csv(a.human)

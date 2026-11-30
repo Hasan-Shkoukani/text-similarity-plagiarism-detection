@@ -1,9 +1,9 @@
 # Text similarity vs. LLM judges vs. human raters on PAN-PC-11 pairs
 
-Code and results for a comparison study of four text-similarity methods (TF-IDF, Word2Vec, BERT, Sentence-BERT), LLM zero-shot judges (OpenAI gpt-6-luna and Anthropic Claude Haiku, Sonnet, Opus) and human raters on 300 text pairs derived from PAN-PC-11 (100 plagiarized, 100 paraphrased, 100 unrelated). A 20-pair subset was also rated by seven human participants.
+Code and results for a comparison study of four text-similarity methods (TF-IDF, Word2Vec, BERT, Sentence-BERT), an LLM zero-shot judge (OpenAI gpt-6-luna) and human raters on 300 text pairs derived from PAN-PC-11 (100 plagiarized, 100 paraphrased, 100 unrelated). A 20-pair subset was also rated by seven human participants.
 
 ## What is and is not in this repo
-- **Included:** pipeline code, every results CSV used in the paper, the per-chunk raw Claude labels, the list of the 300 pair IDs (`pan_pipeline/data/pair_ids.csv`).
+- **Included:** pipeline code, every results file used in the paper, the raw GPT outputs, the list of the 300 pair IDs (`pan_pipeline/data/pair_ids.csv`).
 - **Not included:** the PAN-PC-11 corpus and the pair texts (they derive from it; get the corpus from the original distribution below). Also not included: the raw per-respondent survey exports (only the per-pair human-majority labels, `results/human_labels.csv`).
 - **Secrets:** no API keys are stored. `llm_judge.py` reads `OPENAI_API_KEY` from the environment.
 
@@ -19,20 +19,18 @@ With the default seed this reproduced the study's `pairs.csv` byte for byte when
 ```bash
 python score_embeddings.py                 # results/embedding_scores.csv, embedding_timing.csv (downloads Word2Vec 1.6 GB, BERT, SBERT on first use)
 export OPENAI_API_KEY=...                  # never commit it
-python llm_judge.py --model <gpt model id> --runs 3   # results/llm_labels.csv, llm_raw.jsonl, llm_failures.log
+python llm_judge.py --model gpt-6-luna --runs 1 --max-tokens 2000 --out results/gpt/r1/llm_labels.csv   # repeat for r2, r3
+python ../paper_scripts/calc_gpt_only.py   # merges the 3 runs -> results/gpt/llm_labels.csv, McNemar + Holm on all 300 pairs
 ```
-- **GPT** was called through the OpenAI chat-completions API, three runs per pair, temperature left at the provider default, 600 completion-token cap (18 of 900 calls returned empty and are counted as wrong). The API's response model string was not logged.
-- **Claude judges (Haiku, Sonnet, Opus) were not called through the Anthropic API.** They were run as Claude Code sub-agent sessions (model alias haiku/sonnet/opus), three runs each on 2026-11-27, 50 pairs per agent call, each told to judge by reading the pair with no scripts or string matching. Sampling temperature could not be set and exact version strings were not logged. The raw per-chunk outputs are in `results/rerun/<model>_r<run>_c<chunk>.csv`; `results/rerun3/claude_<model>.csv` merges them into the format `evaluate.py` expects (majority of 3). To reproduce, give an agent session each 50-pair chunk of the (non-distributed) pair texts and the classification instruction printed in the paper's Appendix C.
-- **Fable** was run once (16 Nov 2026), is kept only in the `rerun3/` and older files, and is **not reported in the paper**.
-- `results/claude_*.csv` (top level) are the original single-run labels, kept for the record. They are superseded; the original Sonnet labels used a string-matching rule for some pairs.
+- **GPT** was called through the OpenAI chat-completions API (model string returned by the API: `gpt-6-luna`), three runs per pair on 2026-12-01, one pair per call, 2000 completion-token cap, temperature left at the provider default (the model rejects `temperature=0` with HTTP 400). No call failed (0 of 900); the three runs agree on 285 of 300 pairs. Raw outputs are in `results/gpt/r1..r3/` (`llm_raw.jsonl`, `llm_failures.log`).
 
 ## 3. Statistics and tables (paper numbers)
 ```bash
 cd pan_pipeline
-python evaluate_full.py --claude results/rerun3/claude_haiku.csv results/rerun3/claude_sonnet.csv results/rerun3/claude_opus.csv --outdir results/nofable
-python evaluate.py --llm results/llm_labels.csv results/rerun3/claude_haiku.csv results/rerun3/claude_sonnet.csv results/rerun3/claude_opus.csv --outdir results/nofable
-python ../paper_scripts/mcnemar300.py       # exact McNemar + Holm on all 300 pairs
-python ../paper_scripts/figs.py             # Figures 1 and 2
+python evaluate_full.py --gpt results/gpt/llm_labels.csv --outdir results/gpt_only_n300
+python evaluate.py --llm results/gpt/llm_labels.csv --outdir results/gpt_only_n20     # 20-pair subset incl. humans
+python ../paper_scripts/calc_gpt_only.py     # exact McNemar + Holm on all 300 pairs
+python ../paper_scripts/figs_gpt_only.py     # Figures 1 and 2
 ```
 Embedding methods use 5-fold CV thresholds; an LLM label is the majority of 3 runs and failed or tied outputs count as wrong.
 
@@ -47,20 +45,19 @@ Not included: connecting to MCP servers. MCP servers expose tools rather than a 
 ## Which file produces what in the paper
 | Paper item | Source |
 |---|---|
-| Table 3 (300-pair macro metrics + bootstrap CIs) | `results/nofable/full_n300_table.csv` (`evaluate_full.py`) |
-| Per-class tables, confusion matrices | `results/nofable/per_category_breakdown.csv`, `evaluate_full.py` output |
-| Table 4 (20-pair subset incl. humans) and its McNemar/Holm tests | `results/nofable/summary_table.csv`, `results/nofable/mcnemar_pairwise.csv` (`evaluate.py`) |
-| 300-pair McNemar + Holm (Section 4.2) | `extra_results/mcnemar_n300_nofable.csv` (`paper_scripts/mcnemar300.py`) |
-| Three-run majority labels | `extra_results/{haiku,sonnet,opus}_maj3.csv` |
-| Figures 1 and 2 | `paper_scripts/figs.py` |
+| Table 3 (300-pair macro metrics + bootstrap CIs) | `results/gpt_only_n300/full_n300_table.csv` (`evaluate_full.py`) |
+| Per-class tables, confusion matrices | `results/gpt_only_n300/per_category_breakdown.csv`, `evaluate_full.py` output |
+| Table 4 (20-pair subset incl. humans) and its McNemar/Holm tests | `results/gpt_only_n20/summary_table.csv`, `results/gpt_only_n20/mcnemar_pairwise.csv` (`evaluate.py`) |
+| 300-pair McNemar + Holm (Section 4.2) | `results/gpt/mcnemar_n300_gptonly.csv` (`paper_scripts/calc_gpt_only.py`) |
+| Figures 1 and 2 | `paper_scripts/figs_gpt_only.py` |
 | Inference-time figure | `results/embedding_timing.csv` |
+| Word2Vec load vs. inference timing | `results/word2vec_timing.txt` (`time_w2v.py`) |
 | Human majority labels / agreement | `results/human_labels.csv`, `analyze_survey.py` |
-| Manuscript editing script | `paper_scripts/edit_docx.py` (specific to the author's .docx; hard-coded local paths, not needed to reproduce results) |
 
-`results/prelim/`, `results/final/` and `extra_results/mcnemar_n300.csv`, `mcnemar_n300_3run.csv` are earlier analyses (before dropping Fable / rerunning Claude) kept for transparency.
+Earlier versions of this repository also contained results for other LLM judges; they are not part of the paper and were removed (they remain in the git history).
 
 ## Known caveat
 A sanity check found that only 58 of the 100 paraphrased pairs have Sentence-BERT cosine similarity ≥ 0.5 after the 1–3 sentence truncation, so the paraphrased class contains pairs that are not recognizable paraphrases.
 
 ## License
-Code: MIT (see `LICENSE`). Result files (`results/`, `extra_results/`, `pair_ids.csv`): CC BY 4.0. The PAN-PC-11 corpus is not part of this repo and keeps its own license; check it at https://zenodo.org/records/3250095 before reusing the text pairs.
+Code: MIT (see `LICENSE`). Result files (`results/`, `pair_ids.csv`): CC BY 4.0. The PAN-PC-11 corpus is not part of this repo and keeps its own license; check it at https://zenodo.org/records/3250095 before reusing the text pairs.

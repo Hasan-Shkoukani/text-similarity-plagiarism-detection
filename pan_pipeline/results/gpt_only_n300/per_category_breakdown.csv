@@ -1,0 +1,16 @@
+method,class,precision,recall,f1
+tfidf,unrelated,0.888,0.95,0.918
+tfidf,paraphrased,0.8,0.72,0.758
+tfidf,plagiarized,0.845,0.87,0.857
+word2vec,unrelated,0.711,0.91,0.798
+word2vec,paraphrased,0.521,0.5,0.51
+word2vec,plagiarized,0.803,0.61,0.693
+bert,unrelated,0.723,0.81,0.764
+bert,paraphrased,0.62,0.57,0.594
+bert,plagiarized,0.875,0.84,0.857
+sbert,unrelated,0.862,0.94,0.9
+sbert,paraphrased,0.779,0.67,0.72
+sbert,plagiarized,0.829,0.87,0.849
+GPT (majority of 3 runs),unrelated,0.8,1.0,0.889
+GPT (majority of 3 runs),paraphrased,1.0,0.22,0.361
+GPT (majority of 3 runs),plagiarized,0.658,1.0,0.794

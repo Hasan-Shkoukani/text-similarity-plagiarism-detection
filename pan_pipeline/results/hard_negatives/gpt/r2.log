@@ -1,0 +1,3 @@
+model string(s) returned by API: ['gpt-6-luna']
+tokens used: 21573 in, 7165 out
+100 pairs x 1 runs, 0 unparseable/failed (see llm_failures.log) -> results/hard_negatives/gpt/r2/llm_labels.csv

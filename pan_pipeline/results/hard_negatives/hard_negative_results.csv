@@ -1,0 +1,6 @@
+method,random_correct,hard_correct,hard_ci,hard_pred_paraphrased,hard_pred_plagiarized,hard_invalid,right_then_wrong,wrong_then_right,p_raw,p_holm
+tfidf,95,87,0.79-0.92,13,0,0,12,4,0.0768,0.3073
+word2vec,91,89,0.81-0.94,11,0,0,9,7,0.8036,1.0
+bert,81,66,0.56-0.75,34,0,0,21,6,0.0059,0.0296
+sbert,94,92,0.85-0.96,8,0,0,7,5,0.7744,1.0
+GPT,100,100,0.96-1.00,0,0,0,0,0,1.0,1.0

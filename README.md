@@ -42,6 +42,17 @@ Two ways to use it. **Locally with a `.env`:** `cp .env.example .env`, fill in t
 
 Not included: connecting to MCP servers. MCP servers expose tools rather than a text-classification call, and a static page cannot launch local (stdio) servers, so the page talks to model APIs directly instead.
 
+## Extra analysis: same-topic unrelated pairs (paper Section 4.6)
+The 100 random unrelated pairs were re-built with a same-topic passage B (topics from an LDA model on whole source books; passage A unchanged). The pair texts derive from PAN-PC-11 and are not included; `pan_pipeline/data/hard_negatives_ids.csv` lists each pair's ID, the two source books and the topic.
+```bash
+cd pan_pipeline
+python ../paper_scripts/build_hard_negatives.py /path/to/pan-plagiarism-corpus-2011/external-detection-corpus/source-document   # -> data/hard_negatives.csv
+export OPENAI_API_KEY=...
+python llm_judge.py --pairs data/hard_negatives.csv --model gpt-6-luna --runs 1 --max-tokens 2000 --out results/hard_negatives/gpt/r1/llm_labels.csv   # r2, r3 likewise; merge into results/hard_negatives/gpt/llm_labels.csv
+python ../paper_scripts/eval_hard_negatives.py   # -> results/hard_negatives/hard_negative_results.csv (Table 8)
+```
+Needs `torch`, `transformers`, `sentence-transformers` and `gensim` (see `requirements.txt`). The build script may pick slightly different passages on another machine if library versions differ.
+
 ## Which file produces what in the paper
 | Paper item | Source |
 |---|---|
@@ -50,6 +61,7 @@ Not included: connecting to MCP servers. MCP servers expose tools rather than a 
 | Table 4 (20-pair subset incl. humans) and its McNemar/Holm tests | `results/gpt_only_n20/summary_table.csv`, `results/gpt_only_n20/mcnemar_pairwise.csv` (`evaluate.py`) |
 | 300-pair McNemar + Holm (Section 4.2) | `results/gpt/mcnemar_n300_gptonly.csv` (`paper_scripts/calc_gpt_only.py`) |
 | Figures 1 and 2 | `paper_scripts/figs_gpt_only.py` |
+| Table 8 (same-topic unrelated pairs) | `results/hard_negatives/hard_negative_results.csv` (`paper_scripts/eval_hard_negatives.py`) |
 | Inference-time figure | `results/embedding_timing.csv` |
 | Word2Vec load vs. inference timing | `results/word2vec_timing.txt` (`time_w2v.py`) |
 | Human majority labels / agreement | `results/human_labels.csv`, `analyze_survey.py` |
